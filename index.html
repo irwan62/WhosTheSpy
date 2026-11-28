@@ -320,7 +320,10 @@ function cleanup(){
  clearInterval(timer);
  timer=null;lastTimerEnd=0;
  room=null;code=null;secret=null;
- el("music").pause();
+ const audio=el("music");
+ audio.pause();
+ audio.removeAttribute("src");
+ audio.load();
 }
 
 async function register(){
@@ -969,37 +972,76 @@ async function changePhase(phase,duration){
  });
 }
 
-function playMusic(){
- if(!room?.settings)return;
- const mode=room.settings.music||"off";
- const audio=el("music");
- if(mode==="off"){
-  audio.pause();return;
- }
- if(!audio.dataset.track){
-  playlistIndex=Number(room.settings.track||1);
-  setTrack(playlistIndex);
- }
- if(mode==="single"){
-  const track=Number(room.settings.track||1);
-  if(audio.dataset.track!==String(track))setTrack(track);
- }else if(mode==="playlist"){
-  if(audio.dataset.mode!=="playlist"){
-   audio.dataset.mode="playlist";
-   audio.onended=()=>{
-    playlistIndex=playlistIndex%5+1;
-    setTrack(playlistIndex);
-    audio.play().catch(()=>{});
-   };
-  }
- }
- audio.play().catch(()=>{});
-}
+/* ==================================
+   SISTEM MUSIK - 5 FILE MP3
+   Semua file berada satu folder dengan index.html
+================================== */
+
+const musicFiles=[
+ "1000828169.mp3",
+ "1000828170.mp3",
+ "1000828171.mp3",
+ "1000828177.mp3",
+ "1000828178.mp3"
+];
+
 function setTrack(number){
  const audio=el("music");
- audio.src="audio/music"+number+".mp3";
- audio.dataset.track=String(number);
- audio.dataset.mode=room?.settings?.music||"off";
+ const index=Math.max(1,Math.min(5,Number(number)||1))-1;
+
+ audio.src=musicFiles[index];
+ audio.dataset.track=String(index+1);
+ audio.load();
+}
+
+function playMusic(){
+ if(!room?.settings)return;
+
+ const audio=el("music");
+ const mode=room.settings.music||"off";
+
+ if(mode==="off"){
+  audio.pause();
+  audio.loop=false;
+  audio.onended=null;
+  audio.dataset.mode="off";
+  return;
+ }
+
+ if(mode==="single"){
+  const track=Number(room.settings.track||1);
+
+  audio.onended=null;
+  audio.loop=true;
+
+  if(audio.dataset.track!==String(track)){
+   setTrack(track);
+  }
+
+  audio.dataset.mode="single";
+  audio.play().catch(()=>{});
+  return;
+ }
+
+ if(mode==="playlist"){
+  audio.loop=false;
+
+  if(audio.dataset.mode!=="playlist"){
+   playlistIndex=Number(room.settings.track||1);
+   if(playlistIndex<1||playlistIndex>5)playlistIndex=1;
+   setTrack(playlistIndex);
+  }
+
+  audio.dataset.mode="playlist";
+
+  audio.onended=()=>{
+   playlistIndex=playlistIndex%5+1;
+   setTrack(playlistIndex);
+   audio.play().catch(()=>{});
+  };
+
+  audio.play().catch(()=>{});
+ }
 }
 
 async function returnLobby(){
@@ -1024,4 +1066,4 @@ async function leaveRoom(goHome=true){
 }
 </script>
 </body>
-  </html>
+</html>
