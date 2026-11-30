@@ -43,6 +43,7 @@ h2,h3{margin-top:0}
 #toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:#263650;padding:13px 18px;border-radius:12px;z-index:100;display:none;max-width:92%;text-align:center}
 #toast.show{display:block}
 .skillbox{background:#252344;border:1px solid #5144a1;border-radius:12px;padding:13px;margin:8px 0}
+.skill-description{font-size:13px;color:#c5c9df;line-height:1.5;margin:8px 0 12px}
 .result{text-align:center;animation:appear .5s}
 hr{border:0;border-top:1px solid var(--line);margin:15px 0}
 .player-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(125px,1fr));gap:10px}
@@ -53,6 +54,11 @@ hr{border:0;border-top:1px solid var(--line);margin:15px 0}
 .player-card b{display:block;margin-top:8px;overflow-wrap:anywhere}
 .player-card small{display:block;margin-top:5px}
 .you-tag{background:#624bd1;color:white;border-radius:10px;padding:3px 7px;font-size:10px}
+.online-dot{display:inline-block;width:8px;height:8px;background:#18d99a;border-radius:50%;margin-right:5px}
+.online-card{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--line)}
+.online-card .online-info{flex:1;min-width:0;overflow-wrap:anywhere}
+.online-card img{width:40px;height:40px;border-radius:50%;object-fit:cover;background:#35425c}
+.invite-card{background:#202c43;border:1px solid var(--line);border-radius:12px;padding:12px;margin:9px 0}
 #skillReveal{position:fixed;inset:0;background:rgba(5,8,19,.96);z-index:90;display:none;align-items:center;justify-content:center;text-align:center;padding:20px}
 #skillReveal.show{display:flex}
 .reveal-card{width:100%;max-width:330px;background:#171e35;border:1px solid #7864ff;border-radius:22px;padding:30px 20px;animation:reveal .6s}
@@ -67,6 +73,20 @@ hr{border:0;border-top:1px solid var(--line);margin:15px 0}
 .lose-title{font-size:38px;color:#ed7187}
 .confetti{position:fixed;top:-15px;width:9px;height:14px;z-index:95;pointer-events:none;animation:fall 3s linear forwards}
 @keyframes fall{to{transform:translateY(110vh) rotate(720deg);opacity:0}}
+
+/* Tombol laporan */
+.report-area{display:flex;align-items:center;gap:12px}
+.report-icon{
+ width:46px;height:46px;min-width:46px;padding:0;
+ border-radius:50%;background:#d94b65;font-size:23px;
+ display:flex;align-items:center;justify-content:center
+}
+.report-panel{
+ margin-top:13px;padding:13px;background:#0d1525;
+ border:1px solid var(--line);border-radius:12px
+}
+.report-actions{display:flex;gap:8px}
+.report-actions button{flex:1}
 @media(max-width:420px){h1{font-size:27px}.row{gap:6px}.player-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 </style>
 </head>
@@ -107,6 +127,18 @@ hr{border:0;border-top:1px solid var(--line);margin:15px 0}
   <div><h2>WHOS THE SPY</h2><small id="profileName"></small></div>
   <button class="secondary" onclick="logout()">Keluar Akun</button>
  </div>
+
+ <div class="panel">
+  <h3>Pemain Online <span class="tag" id="onlineCount">0</span></h3>
+  <div id="onlinePlayers" class="muted">Memuat pemain online...</div>
+  <small>Hanya pemain yang sedang membuka website ditampilkan.</small>
+ </div>
+
+ <div class="panel">
+  <h3>Undangan Room</h3>
+  <div id="incomingInvites" class="muted">Belum ada undangan.</div>
+ </div>
+
  <div class="panel">
   <h3>Buat Room</h3>
   <input id="newRoomName" placeholder="Nama room (kosong = otomatis)">
@@ -155,10 +187,6 @@ hr{border:0;border-top:1px solid var(--line);margin:15px 0}
    <option value="yes">Dengan kata pembantu</option>
    <option value="no">Tanpa kata pembantu</option>
   </select>
-  <div class="panel">
-   <b>Clue wajib aktif</b>
-   <p class="muted">Semua pemain wajib memberikan clue setiap ronde.</p>
-  </div>
   <label>Mode skill</label>
   <select id="skillSetting">
    <option value="yes">Dengan skill acak</option>
@@ -195,59 +223,67 @@ hr{border:0;border-top:1px solid var(--line);margin:15px 0}
   <div id="timer">30</div>
   <small id="phaseDescription"></small>
  </div>
-
  <div class="panel">
   <h3>Daftar Pemain</h3>
   <div id="gamePlayers" class="player-grid"></div>
  </div>
-
  <div class="panel">
   <h3>Identitas Rahasia</h3>
   <div id="roleText" class="big">Menunggu...</div>
   <p id="wordText"></p>
   <div id="skillCard"></div>
  </div>
-
  <div id="clueSection" class="panel">
   <h3>Tulis Clue</h3>
   <textarea id="clueInput" maxlength="120" placeholder="Masukkan clue kamu..."></textarea>
   <button class="full" onclick="submitClue()">KIRIM CLUE</button>
   <p id="clueStatus" class="muted"></p>
  </div>
-
  <div class="panel">
   <h3>Clue Pemain</h3>
   <div id="clueDisplay" class="muted">Clue akan muncul setelah kamu mengirim clue.</div>
  </div>
-
  <div id="votingSection" class="panel hidden">
   <h3>Voting Pemain</h3>
   <p class="muted">Pilih pemain yang kamu curigai sebagai Spy.</p>
   <div id="votingPlayers"></div>
   <p id="voteStatus" class="muted"></p>
  </div>
-
  <div class="panel">
   <h3>Chat / Komentar</h3>
   <div id="messages"></div>
   <input id="chatInput" maxlength="300" placeholder="Tulis pesan...">
   <button class="full" onclick="sendChat()">KIRIM PESAN</button>
  </div>
-
  <div class="panel">
-  <h3><span>Notifikasi Sistem</span></h3>
+  <h3>Notifikasi Sistem</h3>
   <div id="notifications"></div>
  </div>
-
  <div class="panel">
   <h3>Riwayat Clue</h3>
   <div id="history"></div>
  </div>
 
+ <!-- LAPORAN PEMAIN -->
  <div class="panel">
-  <h3>Laporkan Pemain</h3>
-  <select id="reportTarget"></select>
-  <button class="full danger" onclick="reportPlayer()">LAPORKAN PEMAIN</button>
+  <div class="report-area">
+   <button class="report-icon" id="reportOpenBtn" onclick="toggleReportPanel()" title="Laporkan pemain">⚠</button>
+   <div>
+    <b>Laporkan Pemain</b><br>
+    <small>Tekan ikon untuk memilih pemain yang ingin dilaporkan.</small>
+   </div>
+  </div>
+
+  <div id="reportPanel" class="report-panel hidden">
+   <label for="reportTarget">Pilih pemain yang ingin dilaporkan</label>
+   <select id="reportTarget">
+    <option value="">Pilih pemain...</option>
+   </select>
+   <div class="report-actions">
+    <button class="secondary" onclick="toggleReportPanel(false)">BATAL</button>
+    <button class="danger" onclick="reportPlayer()">KIRIM LAPORAN</button>
+   </div>
+  </div>
  </div>
 
  <div id="roundInfo" class="panel hidden center">
@@ -294,6 +330,13 @@ let me=null,code=null,room=null,roomRef=null,publicRoomsRef=null;
 let secret=null,timer=null,lastTimerEnd=0,busy=false,reportBusy=false;
 let playlistIndex=1,lastDrawAt=0,lastResultAt=0;
 
+let onlineUsersRef=null;
+let incomingInvitesRef=null;
+let connectedRef=null;
+let presenceKey=null;
+let presenceCallback=null;
+let presenceStarting=false;
+
 const AFK="Permisi! Saya Akan Segera Kembali! ( AFK )";
 
 const pairs=[
@@ -336,6 +379,24 @@ const spySkills=[
  "Sabotase","Hakim","Dokter Palsu","Psikopat","Hantu","Pencuri","Matrix"
 ];
 
+/* DESKRIPSI SKILL */
+const skillDescriptions={
+ Voter:"Suara voting kamu otomatis bernilai 3 kali lipat saat memberikan vote. Tidak perlu menekan tombol skill.",
+ Penjaga:"Pilih satu pemain untuk dilindungi dari eliminasi akibat voting pada ronde ini.",
+ Detektif:"Pilih pemain untuk memeriksa identitasnya. Hasil pemeriksaan akan diumumkan melalui notifikasi.",
+ Dokter:"Pilih satu pemain yang sudah tereliminasi untuk menghidupkannya kembali.",
+ Pemburu:"Tandai satu pemain. Jika kamu tereliminasi melalui voting, pemain yang kamu tandai ikut tereliminasi.",
+ Polisi:"Tebak siapa Spy. Jika tebakan benar, target tereliminasi. Jika salah, kamu sendiri yang tereliminasi.",
+ Pemindah:"Pilih dua pemain untuk menukar data vote mereka.",
+ Sabotase:"Pilih pemain untuk mencegahnya mengirim clue pada ronde ini. Hanya bisa digunakan saat fase clue.",
+ Hakim:"Hentikan fase voting lebih awal. Hanya bisa digunakan saat fase voting.",
+ "Dokter Palsu":"Pilih satu pemain yang sudah tereliminasi untuk menghidupkannya kembali.",
+ Psikopat:"Pilih satu pemain hidup untuk mengeliminasinya secara langsung.",
+ Hantu:"Setelah tereliminasi, pilih pemain hidup untuk mengubahnya menjadi Spy.",
+ Pencuri:"Pilih pemain untuk mencuri skill yang belum digunakannya. Skill curian akan disimpan dan bisa kamu gunakan kapan saja.",
+ Matrix:"Acak urutan daftar pemain saat voting."
+};
+
 function el(id){return document.getElementById(id)}
 function show(id){
  document.querySelectorAll(".page").forEach(p=>p.classList.remove("active"));
@@ -371,10 +432,178 @@ function getSkill(s){
  if(s.used)return "";
  return s.skill||"";
 }
+function skillDisplayName(skill){
+ return skill==="Dokter Palsu"?"Dokter":skill;
+}
 function validPhoto(url){
  if(!url)return true;
  try{return new URL(url).protocol==="https:"}catch(e){return false}
 }
+
+/* PRESENCE */
+function stopPresence(){
+ if(connectedRef&&presenceCallback){
+  connectedRef.off("value",presenceCallback);
+ }
+ connectedRef=null;
+ presenceCallback=null;
+ presenceStarting=false;
+
+ if(onlineUsersRef){
+  onlineUsersRef.off();
+  onlineUsersRef=null;
+ }
+ if(incomingInvitesRef){
+  incomingInvitesRef.off();
+  incomingInvitesRef=null;
+ }
+ if(presenceKey&&me){
+  db.ref("onlineUsers/"+me.uid+"/"+presenceKey).remove().catch(()=>{});
+ }
+ presenceKey=null;
+}
+
+function startPresence(){
+ if(!me||presenceStarting)return;
+ presenceStarting=true;
+
+ onlineUsersRef=db.ref("onlineUsers");
+ onlineUsersRef.on("value",renderOnlinePlayers);
+
+ incomingInvitesRef=db.ref("users/"+me.uid+"/invites");
+ incomingInvitesRef.on("value",renderIncomingInvites);
+
+ connectedRef=db.ref(".info/connected");
+ presenceKey=db.ref("onlineUsers/"+me.uid).push().key;
+
+ presenceCallback=async snap=>{
+  if(snap.val()!==true||!me||!presenceKey)return;
+  const ref=db.ref("onlineUsers/"+me.uid+"/"+presenceKey);
+  try{
+   await ref.onDisconnect().remove();
+   await ref.set({
+    uid:me.uid,name:me.name,photo:me.photo||"",
+    connectedAt:firebase.database.ServerValue.TIMESTAMP
+   });
+  }catch(e){console.error("Presence error:",e)}
+ };
+ connectedRef.on("value",presenceCallback);
+}
+
+function renderOnlinePlayers(snap){
+ const all=snap.val()||{};
+ const users=[];
+
+ Object.entries(all).forEach(([uid,connections])=>{
+  if(uid===me?.uid||!connections)return;
+  const sessions=Object.values(connections).filter(Boolean);
+  if(!sessions.length)return;
+  const latest=sessions[sessions.length-1];
+  users.push({uid,name:latest.name||"Pemain",photo:latest.photo||""});
+ });
+
+ users.sort((a,b)=>a.name.localeCompare(b.name));
+ el("onlineCount").textContent=users.length;
+
+ el("onlinePlayers").innerHTML=users.length?users.map(user=>`
+  <div class="online-card">
+   <img src="${escapeHTML(user.photo)}" onerror="this.src='https://placehold.co/80x80/35425c/ffffff?text=?'">
+   <div class="online-info">
+    <b>${escapeHTML(user.name)}</b><br>
+    <small><span class="online-dot"></span>ONLINE</small>
+   </div>
+   <button onclick="sendInvite('${user.uid}')">INVITE</button>
+  </div>
+ `).join(""):"Belum ada pemain lain yang online.";
+}
+
+async function sendInvite(targetUid){
+ if(!me||targetUid===me.uid)return;
+ if(!code||!room)return toast("Masuk ke room terlebih dahulu untuk mengundang pemain.");
+
+ try{
+  const roomSnap=await db.ref("rooms/"+code).once("value");
+  const currentRoom=roomSnap.val();
+  if(!currentRoom||currentRoom.status!=="lobby")
+   return toast("Undangan hanya dapat dikirim saat room berada di lobby.");
+
+  const onlineSnap=await db.ref("onlineUsers/"+targetUid).once("value");
+  if(!onlineSnap.exists())return toast("Pemain tersebut sudah offline.");
+
+  const inviteRef=db.ref("users/"+targetUid+"/invites").push();
+  await inviteRef.set({
+   roomCode:code,roomName:currentRoom.name||"Room",
+   fromUid:me.uid,fromName:me.name,
+   requiresPassword:!!currentRoom.password,
+   status:"pending",createdAt:firebase.database.ServerValue.TIMESTAMP
+  });
+  toast("Undangan berhasil dikirim kepada "+(Object.values(onlineSnap.val())[0]?.name||"pemain")+".");
+ }catch(e){toast("Gagal mengirim undangan: "+e.message)}
+}
+
+function renderIncomingInvites(snap){
+ const invites=snap.val()||{};
+ const entries=Object.entries(invites)
+  .filter(([id,item])=>item&&item.status==="pending")
+  .sort((a,b)=>(b[1].createdAt||0)-(a[1].createdAt||0));
+
+ el("incomingInvites").innerHTML=entries.length?entries.map(([id,inv])=>`
+  <div class="invite-card">
+   <b>${escapeHTML(inv.fromName||"Pemain")}</b> mengundang kamu ke room
+   <p><b>${escapeHTML(inv.roomName||"Room")}</b></p>
+   <small>Kode room: ${escapeHTML(inv.roomCode||"")}</small>
+   ${inv.requiresPassword?`
+    <p class="muted">Room ini memakai password. Masukkan password untuk bergabung.</p>
+    <input id="invitePass_${id}" type="password" placeholder="Password room">
+   `:`<p class="muted">Room ini tidak memakai password.</p>`}
+   <div class="row">
+    <button class="green" onclick="acceptInvite('${id}')">TERIMA</button>
+    <button class="secondary" onclick="declineInvite('${id}')">TOLAK</button>
+   </div>
+  </div>
+ `).join(""):"Belum ada undangan.";
+}
+
+async function acceptInvite(inviteId){
+ if(!me)return;
+ try{
+  const ref=db.ref("users/"+me.uid+"/invites/"+inviteId);
+  const snap=await ref.once("value");
+  const invite=snap.val();
+  if(!invite||invite.status!=="pending")return toast("Undangan sudah tidak tersedia.");
+
+  const roomSnap=await db.ref("rooms/"+invite.roomCode).once("value");
+  const r=roomSnap.val();
+  if(!r||r.status!=="lobby"){
+   await ref.update({status:"expired"});
+   return toast("Room sudah tidak tersedia.");
+  }
+
+  let enteredPassword="";
+  if(r.password){
+   const field=el("invitePass_"+inviteId);
+   enteredPassword=field?.value||"";
+   if(!enteredPassword)return toast("Masukkan password room terlebih dahulu.");
+   if(enteredPassword!==r.password)return toast("Password room salah.");
+  }
+
+  if(Object.keys(r.players||{}).length>=20&&!r.players?.[me.uid])
+   return toast("Room sudah penuh.");
+
+  await addPlayer(invite.roomCode,r);
+  await ref.update({status:"accepted"});
+  toast("Berhasil bergabung ke room.");
+ }catch(e){toast("Gagal menerima undangan: "+e.message)}
+}
+
+async function declineInvite(inviteId){
+ if(!me)return;
+ try{
+  await db.ref("users/"+me.uid+"/invites/"+inviteId).update({status:"declined"});
+  toast("Undangan ditolak.");
+ }catch(e){toast(e.message)}
+}
+
 function cleanup(){
  if(roomRef){roomRef.off();roomRef=null}
  clearInterval(timer);
@@ -384,6 +613,7 @@ function cleanup(){
  el("music").removeAttribute("src");
  el("music").load();
  el("skillReveal").classList.remove("show");
+ toggleReportPanel(false);
 }
 
 async function register(){
@@ -401,26 +631,24 @@ async function register(){
    return;
   }
   const credential=await auth.createUserWithEmailAndPassword(email,pass);
-  await db.ref("users/"+credential.user.uid).set({
-   name,photo,created:Date.now()
-  });
+  await db.ref("users/"+credential.user.uid).set({name,photo,created:Date.now()});
   toast("Akun berhasil dibuat.");
  }catch(e){el("authMessage").textContent=e.message}
 }
 async function login(){
  try{
-  await auth.signInWithEmailAndPassword(
-   el("email").value.trim(),el("password").value
-  );
+  await auth.signInWithEmailAndPassword(el("email").value.trim(),el("password").value);
  }catch(e){el("authMessage").textContent=e.message}
 }
 async function logout(){
  if(code)await leaveRoom(false);
+ stopPresence();
  if(publicRoomsRef){publicRoomsRef.off();publicRoomsRef=null}
  await auth.signOut();
  show("auth");
 }
 auth.onAuthStateChanged(async user=>{
+ stopPresence();
  if(!user){
   me=null;cleanup();show("auth");return;
  }
@@ -431,6 +659,7 @@ auth.onAuthStateChanged(async user=>{
   el("profileName").textContent="Pemain: "+me.name;
   show("home");
   startPublicRoomListener();
+  startPresence();
  }catch(e){toast(e.message)}
 });
 
@@ -441,17 +670,11 @@ async function createRoom(){
  const password=el("newRoomPassword").value.trim();
  const data={
   name:el("newRoomName").value.trim()||"Room "+c,
-  host:me.uid,privacy,password,
-  codeEnabled:true,
+  host:me.uid,privacy,password,codeEnabled:true,
   status:"lobby",created:Date.now(),
-  settings:{
-   spy:"auto",clue:"yes",write:"yes",skills:"yes",
-   music:"off",track:"1"
-  },
+  settings:{spy:"auto",clue:"yes",write:"yes",skills:"yes",music:"off",track:"1"},
   players:{
-   [me.uid]:{
-    name:me.name,photo:me.photo,alive:true,removed:false,joined:Date.now()
-   }
+   [me.uid]:{name:me.name,photo:me.photo,alive:true,removed:false,joined:Date.now()}
   }
  };
  try{
@@ -466,6 +689,7 @@ async function createRoom(){
   toast("Room dibuat. Kode: "+c);
  }catch(e){toast(e.message)}
 }
+
 async function joinRoom(){
  const c=el("joinCode").value.trim().toUpperCase();
  if(!c)return toast("Masukkan kode room.");
@@ -571,7 +795,7 @@ function renderLobby(){
  if(!room)return;
  el("roomTitle").textContent=room.name;
  el("roomCode").textContent="KODE ROOM: "+code;
- el("roomPasswordLabel").textContent=room.password?"Password: "+room.password:"Tanpa password";
+ el("roomPasswordLabel").textContent=room.password?"Room menggunakan password":"Room tanpa password";
  const players=Object.entries(room.players||{});
  el("count").textContent=players.length;
  el("players").innerHTML=players.map(([id,p])=>`
@@ -737,9 +961,11 @@ function renderGame(){
  ).join("");
  el("notifications").scrollTop=el("notifications").scrollHeight;
 
- el("reportTarget").innerHTML=living().filter(([id])=>id!==me.uid).map(([id,p])=>
-  `<option value="${id}">${escapeHTML(p.name)}</option>`
- ).join("");
+ el("reportTarget").innerHTML=
+  '<option value="">Pilih pemain...</option>'+
+  living().filter(([id])=>id!==me.uid).map(([id,p])=>
+   `<option value="${id}">${escapeHTML(p.name)}</option>`
+  ).join("");
 
  renderPlayerGrid();
  renderSkill();
@@ -758,9 +984,11 @@ function renderPlayerGrid(){
   </div>`).join("");
 }
 
+/* RENDER SKILL DAN DESKRIPSI */
 function renderSkill(){
  const s=secret;
  const skill=getSkill(s);
+
  if(!s||room.settings?.skills!=="yes"||!skill){
   el("skillCard").innerHTML="<small>Skill sudah digunakan atau tidak tersedia.</small>";
   return;
@@ -788,30 +1016,58 @@ function renderSkill(){
    `<option value="${id}">${escapeHTML(p.name)}</option>`).join("");
  }
 
- if(skill==="Dokter"||skill==="Dokter Palsu"){
-  if(!options){
-   el("skillCard").innerHTML="<small>Belum ada pemain yang bisa dihidupkan.</small>";
-   return;
-  }
+ if(["Dokter","Dokter Palsu"].includes(skill)&&!options){
+  el("skillCard").innerHTML=`
+   <div class="skillbox">
+    <b>SKILL: ${escapeHTML(skill)}</b>
+    <p class="skill-description">${skillDescriptions[skill]}</p>
+    <small>Belum ada pemain yang bisa dihidupkan.</small>
+   </div>`;
+  return;
  }
 
  let extra="";
  if(skill==="Pemindah"){
-  extra=`<label>Pemain kedua</label><select id="skillSecond">${alivePlayers.map(([id,p])=>
-   `<option value="${id}">${escapeHTML(p.name)}</option>`).join("")}</select>`;
+  extra=`<label>Pemain kedua</label><select id="skillSecond">
+   ${alivePlayers.map(([id,p])=>
+    `<option value="${id}">${escapeHTML(p.name)}</option>`).join("")}
+  </select>`;
  }
- const needsTarget=["Penjaga","Detektif","Dokter","Dokter Palsu","Pemburu","Polisi","Sabotase","Psikopat","Hantu","Pencuri"].includes(skill);
- if(!needsTarget&&skill!=="Pemindah")options="";
- const thiefNote=skill==="Pencuri"?
-  "<small>Curilah skill pemain lain. Skill target akan hilang setelah berhasil dicuri.</small>":"";
+
+ const needsTarget=[
+  "Penjaga","Detektif","Dokter","Dokter Palsu",
+  "Pemburu","Polisi","Pemindah","Sabotase",
+  "Psikopat","Hantu","Pencuri"
+ ].includes(skill);
+
+ if(!needsTarget)options="";
+
+ const isVoter=skill==="Voter";
+ const isStolen=!!(s.stolenSkill&&!s.stolenUsed);
 
  el("skillCard").innerHTML=`
   <div class="skillbox">
-   <b>SKILL: ${escapeHTML(skill)}</b><br>${thiefNote}
+   <b>SKILL: ${escapeHTML(skill)}</b>
+   ${isStolen?'<div class="tag" style="margin-top:7px">SKILL HASIL CURIAN</div>':""}
+   <p class="skill-description">${escapeHTML(skillDescriptions[skill]||"Gunakan skill sesuai petunjuk.")}</p>
    ${options?`<label>Target</label><select id="skillTarget">${options}</select>`:""}
    ${extra}
-   <button class="full" onclick="useSkill()">GUNAKAN SKILL</button>
+   ${isVoter?
+    '<small>Skill ini akan aktif otomatis saat kamu memberikan vote.</small>':
+    '<button class="full" onclick="useSkill()">GUNAKAN SKILL</button>'}
   </div>`;
+}
+
+/* LAPORAN: BUKA/TUTUP PILIHAN TARGET */
+function toggleReportPanel(force){
+ const panel=el("reportPanel");
+ if(!panel)return;
+ const shouldOpen=typeof force==="boolean"?force:panel.classList.contains("hidden");
+ panel.classList.toggle("hidden",!shouldOpen);
+ if(shouldOpen){
+  const select=el("reportTarget");
+  if(select)select.value="";
+ }
 }
 
 async function submitClue(){
@@ -833,7 +1089,10 @@ async function vote(id){
  if(!isAlive(id)||id===me.uid)return;
  const weight=getSkill(secret)==="Voter"?3:1;
  await db.ref(path("game/votes/"+me.uid)).set({target:id,weight});
- if(weight===3)await consumeSkill(me.uid);
+ if(weight===3){
+  await consumeSkill(me.uid);
+  await notifySkill("Voter memberikan 3 suara pada voting.");
+ }
  toast(weight===3?"Vote kamu bernilai 3 suara.":"Vote berhasil.");
  const fresh=(await db.ref(path("game/votes")).once("value")).val()||{};
  if(Object.keys(fresh).filter(uid=>isAlive(uid)).length>=living().length&&isHost())
@@ -849,20 +1108,23 @@ async function sendChat(){
  el("chatInput").value="";
 }
 async function systemMessage(text){
- await db.ref(path("game/notifications")).push({
-  text,time:Date.now()
- });
+ await db.ref(path("game/notifications")).push({text,time:Date.now()});
 }
 async function notifySkill(text){
  await systemMessage(text);
  toast(text);
 }
+
+/* PERBAIKAN PENTING:
+   Skill curian ikut ditandai sudah digunakan setelah dipakai. */
 async function consumeSkill(id){
  await db.ref(path("secret/"+id)).update({
   used:true,
-  skill:""
+  skill:"",
+  stolenUsed:true
  });
 }
+
 async function eliminatePlayer(id,reason){
  const p=room?.players?.[id];
  if(!p||!p.alive)return [];
@@ -877,7 +1139,7 @@ async function eliminatePlayer(id,reason){
    await db.ref(path("secret/"+target+"/alive")).set(false);
    removed.push(target);
    await consumeSkill(id);
-   await systemMessage(playerName(id)+" menggunakan skill Pemburu dan membawa "+playerName(target)+" ikut tereliminasi.");
+   await systemMessage("Pemburu mengaktifkan kemampuannya dan membawa "+playerName(target)+" ikut tereliminasi.");
   }
  }
  return removed;
@@ -895,9 +1157,7 @@ async function checkWinAfterElimination(){
  else if(alive.length===0)result="TIDAK ADA PEMENANG";
 
  if(result){
-  await db.ref(path("game")).update({
-   phase:"result",result,timerEnd:Date.now()
-  });
+  await db.ref(path("game")).update({phase:"result",result,timerEnd:Date.now()});
   await db.ref(path("status")).set("finished");
   await systemMessage(result+"! Permainan telah berakhir.");
   return true;
@@ -920,7 +1180,7 @@ async function resolveVotes(){
  let eliminated=tied.length===1?tied[0]:null;
 
  if(eliminated&&g.protected?.[eliminated]){
-  await systemMessage(playerName(eliminated)+" berhasil dilindungi oleh Penjaga.");
+  await systemMessage("Penjaga melindungi "+playerName(eliminated)+" dari eliminasi voting.");
   eliminated=null;
  }
  const history={...(g.history||{}),[g.round]:g.clues||{}};
@@ -955,12 +1215,9 @@ async function nextRound(){
  const g=room.game;
  const now=Date.now();
  await db.ref(path("game")).update({
-  phase:"clue",
-  round:g.round+1,
-  timerEnd:now+30000,
+  phase:"clue",round:g.round+1,timerEnd:now+30000,
   clues:{},votes:{},sabotaged:{},protected:{},
-  matrixOrder:[],eliminated:"",eliminatedName:"",
-  nextRoundAt:0
+  matrixOrder:[],eliminated:"",eliminatedName:"",nextRoundAt:0
  });
  await systemMessage("RONDE "+(g.round+1)+" DIMULAI. Semua pemain wajib memberikan clue.");
 }
@@ -969,6 +1226,11 @@ async function useSkill(){
  if(!secret)return;
  const skill=getSkill(secret);
  if(!skill)return toast("Skill sudah digunakan.");
+
+ /* Voter aktif otomatis melalui fungsi vote(). */
+ if(skill==="Voter")
+  return toast("Voter aktif otomatis saat kamu memberikan vote.");
+
  const target=el("skillTarget")?.value||"";
  const second=el("skillSecond")?.value||"";
  const alive=isAlive(me.uid);
@@ -976,40 +1238,49 @@ async function useSkill(){
  if(skill==="Hantu"&&alive)return toast("Skill Hantu hanya dapat digunakan setelah tereliminasi.");
  if(skill!=="Hantu"&&!alive)return toast("Pemain tereliminasi tidak dapat menggunakan skill ini.");
 
- const needsTarget=["Penjaga","Detektif","Dokter","Dokter Palsu","Pemburu","Polisi","Sabotase","Psikopat","Hantu","Pencuri"].includes(skill);
+ const needsTarget=[
+  "Penjaga","Detektif","Dokter","Dokter Palsu",
+  "Pemburu","Polisi","Pemindah","Sabotase",
+  "Psikopat","Hantu","Pencuri"
+ ].includes(skill);
+
  if(needsTarget&&!target)return toast("Pilih target terlebih dahulu.");
  if(target&&!room.players?.[target])return toast("Target tidak ditemukan.");
 
  const base=path("game");
  let message="";
 
- if(skill==="Voter"){
-  message="Skill Voter aktif. Vote berikutnya bernilai 3 suara.";
- }else if(skill==="Penjaga"){
+ if(skill==="Penjaga"){
   if(target===me.uid)return toast("Pilih pemain lain.");
   await db.ref(base+"/protected/"+target).set(true);
-  message=playerName(target)+" dilindungi dari eliminasi voting ronde ini.";
+  message="Penjaga melindungi "+playerName(target)+" dari eliminasi voting ronde ini.";
+
  }else if(skill==="Detektif"){
-  message=playerName(target)+" adalah "+(room.secret?.[target]?.role==="spy"?"SPY":"CIVILIAN")+".";
+  message="Detektif memeriksa "+playerName(target)+". Hasilnya: "+
+   (room.secret?.[target]?.role==="spy"?"SPY":"CIVILIAN")+".";
+
  }else if(skill==="Dokter"||skill==="Dokter Palsu"){
   if(isAlive(target))return toast("Pilih pemain yang sudah tereliminasi.");
   if(room.players[target]?.removed)return toast("Pemain yang dikeluarkan tidak dapat dihidupkan.");
   await db.ref(path("players/"+target+"/alive")).set(true);
   await db.ref(path("secret/"+target+"/alive")).set(true);
-  message=playerName(target)+" berhasil dihidupkan kembali.";
+  message="Dokter berhasil menghidupkan kembali "+playerName(target)+".";
+
  }else if(skill==="Pemburu"){
   if(target===me.uid)return toast("Pilih pemain lain.");
   await db.ref(base+"/hunterTarget/"+me.uid).set(target);
-  message="Jika kamu tereliminasi melalui voting, "+playerName(target)+" ikut tereliminasi.";
+  message="Pemburu menandai "+playerName(target)+". Jika Pemburu tereliminasi melalui voting, target ikut tereliminasi.";
+
  }else if(skill==="Polisi"){
   if(target===me.uid)return toast("Pilih pemain lain.");
   if(room.secret?.[target]?.role==="spy"){
    await eliminatePlayer(target,"police");
-   message="Tebakan Polisi benar. "+playerName(target)+" adalah Spy dan tereliminasi.";
+   message="Polisi berhasil menebak Spy. "+playerName(target)+" tereliminasi.";
   }else{
    await eliminatePlayer(me.uid,"police");
-   message="Tebakan Polisi salah. Polisi tereliminasi.";
+   message="Polisi salah menebak dan tereliminasi.";
   }
+
  }else if(skill==="Pemindah"){
   if(!target||!second||target===second)return toast("Pilih dua pemain berbeda.");
   const votes=room.game.votes||{};
@@ -1018,70 +1289,99 @@ async function useSkill(){
   updates[target]=b||null;
   updates[second]=a||null;
   await db.ref(base+"/votes").update(updates);
-  message="Data vote "+playerName(target)+" dan player "+playerName(second)+" ditukar.";
+  message="Pemindah menukar data vote "+playerName(target)+" dan "+playerName(second)+".";
+
  }else if(skill==="Sabotase"){
   if(room.game.phase!=="clue")return toast("Sabotase hanya dapat digunakan saat fase clue.");
   if(target===me.uid)return toast("Pilih pemain lain.");
   await db.ref(base+"/sabotaged/"+target).set(true);
-  message=playerName(target)+" terkena sabotase dan tidak dapat mengirim clue ronde ini.";
+  message="Sabotase membuat "+playerName(target)+" tidak dapat mengirim clue ronde ini.";
+
  }else if(skill==="Hakim"){
   if(room.game.phase!=="vote")return toast("Hakim hanya dapat digunakan saat voting.");
   await db.ref(base+"/timerEnd").set(Date.now());
   message="Hakim menghentikan fase voting.";
+
  }else if(skill==="Psikopat"){
   if(target===me.uid)return toast("Pilih pemain lain.");
   await eliminatePlayer(target,"skill");
-  message=playerName(target)+" dieliminasi oleh Psikopat.";
+  message="Psikopat mengeliminasi "+playerName(target)+".";
+
  }else if(skill==="Hantu"){
   if(!isAlive(target)||target===me.uid)return toast("Pilih pemain yang masih hidup.");
   await db.ref(path("secret/"+target)).update({
    role:"spy",word:"",trueWord:room.game.wordPair?.[0]||""
   });
   message="Hantu merasuki "+playerName(target)+". Pemain tersebut menjadi Spy.";
+
  }else if(skill==="Pencuri"){
   if(target===me.uid)return toast("Pilih pemain lain.");
   const victim=room.secret?.[target];
   const stolenSkill=victim?.skill;
+
   if(!stolenSkill||victim.used||victim.stolenSkill)
    return toast("Skill target tidak tersedia untuk dicuri.");
 
+  /* Skill Pencuri diganti dengan skill curian.
+     Skill curian belum digunakan sampai pemilik menekan tombolnya. */
   await db.ref(path("secret/"+me.uid)).update({
-   skill:"",used:true,
-   stolenSkill,stolenFrom:target,stolenUsed:false
+   skill:"",
+   used:true,
+   stolenSkill,
+   stolenFrom:target,
+   stolenUsed:false
   });
+
+  /* Skill target dinonaktifkan setelah dicuri. */
   await db.ref(path("secret/"+target)).update({
-   skill:"",used:true,stolenSkill:"",stolenUsed:true
+   skill:"",
+   used:true,
+   stolenSkill:"",
+   stolenUsed:true
   });
-  message=playerName(me.uid)+" berhasil mencuri skill "+stolenSkill+" dari "+playerName(target)+".";
-  await systemMessage(message);
-  toast("Skill berhasil dicuri!");
+
+  message="Pencuri berhasil mencuri skill "+stolenSkill+
+   " milik "+playerName(target)+
+   ". Skill tersebut tersimpan dan bisa digunakan kapan saja.";
+
+  await notifySkill(message);
   return;
+
  }else if(skill==="Matrix"){
   const ids=living().map(([id])=>id).sort(()=>Math.random()-.5);
   await db.ref(base+"/matrixOrder").set(ids);
   message="Matrix mengacak urutan daftar voting.";
+
  }else{
   return toast("Skill tidak dikenali.");
  }
 
  await consumeSkill(me.uid);
  await notifySkill(message);
+
  if(["Polisi","Psikopat","Hantu"].includes(skill)){
   const ended=await checkWinAfterElimination();
   if(ended)return;
  }
 }
 
+/* LAPORKAN PEMAIN */
 async function reportPlayer(){
  const id=el("reportTarget").value;
- if(!id)return toast("Pilih pemain.");
+ if(!id)return toast("Pilih pemain terlebih dahulu.");
  if(!isAlive(me.uid))return toast("Pemain tereliminasi tidak dapat melaporkan.");
  if(!isAlive(id))return toast("Pemain tersebut sudah tereliminasi.");
- if(room.game.reports?.[id]?.[me.uid])return toast("Kamu sudah melaporkan pemain ini.");
- await db.ref(path("game/reports/"+id+"/"+me.uid)).set(true);
- toast("Laporan terkirim.");
- await checkReports();
+ if(room.game.reports?.[id]?.[me.uid])
+  return toast("Kamu sudah melaporkan pemain ini.");
+
+ try{
+  await db.ref(path("game/reports/"+id+"/"+me.uid)).set(true);
+  toast("Laporan terkirim.");
+  toggleReportPanel(false);
+  await checkReports();
+ }catch(e){toast("Gagal mengirim laporan: "+e.message)}
 }
+
 async function checkReports(){
  if(!isHost()||reportBusy||!room?.game)return;
  reportBusy=true;
@@ -1149,9 +1449,7 @@ async function timerTick(){
  }
 }
 async function changePhase(phase,duration){
- await db.ref(path("game")).update({
-  phase,timerEnd:Date.now()+duration
- });
+ await db.ref(path("game")).update({phase,timerEnd:Date.now()+duration});
 }
 
 const musicFiles=[
@@ -1266,4 +1564,4 @@ async function leaveRoom(goHome=true){
 }
 </script>
 </body>
-</html>
+ </html>
