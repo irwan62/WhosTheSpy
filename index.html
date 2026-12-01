@@ -32,7 +32,13 @@ h2,h3{margin-top:0}
 .green{background:var(--green)}
 .tag{display:inline-block;background:#293750;border-radius:20px;padding:5px 9px;font-size:11px}
 .player{display:flex;gap:10px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}
-.avatar{width:43px;height:43px;border-radius:50%;object-fit:cover;background:#35425c;flex-shrink:0}
+.avatar{width:43px;height:43px;border-radius:50%;flex-shrink:0}
+.avatar-mark{
+ display:inline-flex;align-items:center;justify-content:center;
+ width:43px;height:43px;min-width:43px;border-radius:50%;
+ background:#35425c;border:1px solid #586985;color:white;
+ font-size:25px;font-weight:bold;flex-shrink:0
+}
 .big{font-size:26px;font-weight:bold}
 .hidden{display:none!important}
 #timer{font-size:45px;font-weight:bold;color:#b4a5ff}
@@ -48,7 +54,7 @@ h2,h3{margin-top:0}
 hr{border:0;border-top:1px solid var(--line);margin:15px 0}
 .player-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(125px,1fr));gap:10px}
 .player-card{background:#202c43;border:1px solid var(--line);border-radius:13px;padding:13px 7px;text-align:center;min-width:0;transition:.25s}
-.player-card img{width:57px;height:57px;border-radius:50%;object-fit:cover;background:#35425c}
+.player-card .avatar-mark{width:57px;height:57px;min-width:57px;font-size:30px;margin:auto}
 .player-card.dead{opacity:.4;filter:grayscale(1)}
 .player-card.me{border:2px solid var(--purple)}
 .player-card b{display:block;margin-top:8px;overflow-wrap:anywhere}
@@ -57,7 +63,7 @@ hr{border:0;border-top:1px solid var(--line);margin:15px 0}
 .online-dot{display:inline-block;width:8px;height:8px;background:#18d99a;border-radius:50%;margin-right:5px}
 .online-card{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--line)}
 .online-card .online-info{flex:1;min-width:0;overflow-wrap:anywhere}
-.online-card img{width:40px;height:40px;border-radius:50%;object-fit:cover;background:#35425c}
+.online-card .avatar-mark{width:40px;height:40px;min-width:40px;font-size:23px}
 .invite-card{background:#202c43;border:1px solid var(--line);border-radius:12px;padding:12px;margin:9px 0}
 #skillReveal{position:fixed;inset:0;background:rgba(5,8,19,.96);z-index:90;display:none;align-items:center;justify-content:center;text-align:center;padding:20px}
 #skillReveal.show{display:flex}
@@ -73,18 +79,9 @@ hr{border:0;border-top:1px solid var(--line);margin:15px 0}
 .lose-title{font-size:38px;color:#ed7187}
 .confetti{position:fixed;top:-15px;width:9px;height:14px;z-index:95;pointer-events:none;animation:fall 3s linear forwards}
 @keyframes fall{to{transform:translateY(110vh) rotate(720deg);opacity:0}}
-
-/* Tombol laporan */
 .report-area{display:flex;align-items:center;gap:12px}
-.report-icon{
- width:46px;height:46px;min-width:46px;padding:0;
- border-radius:50%;background:#d94b65;font-size:23px;
- display:flex;align-items:center;justify-content:center
-}
-.report-panel{
- margin-top:13px;padding:13px;background:#0d1525;
- border:1px solid var(--line);border-radius:12px
-}
+.report-icon{width:46px;height:46px;min-width:46px;padding:0;border-radius:50%;background:#d94b65;font-size:23px;display:flex;align-items:center;justify-content:center}
+.report-panel{margin-top:13px;padding:13px;background:#0d1525;border:1px solid var(--line);border-radius:12px}
 .report-actions{display:flex;gap:8px}
 .report-actions button{flex:1}
 @media(max-width:420px){h1{font-size:27px}.row{gap:6px}.player-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
@@ -114,8 +111,6 @@ hr{border:0;border-top:1px solid var(--line);margin:15px 0}
   <input id="username" placeholder="Nama pemain">
   <input id="email" type="email" placeholder="Email">
   <input id="password" type="password" placeholder="Password minimal 6 karakter">
-  <label class="muted">URL foto profil (HTTPS)</label>
-  <input id="photoURL" type="url" placeholder="https://contoh.com/foto.jpg">
   <button class="full" onclick="register()">DAFTAR AKUN</button>
   <button class="full secondary" onclick="login()">MASUK</button>
   <p id="authMessage" class="muted"></p>
@@ -127,18 +122,15 @@ hr{border:0;border-top:1px solid var(--line);margin:15px 0}
   <div><h2>WHOS THE SPY</h2><small id="profileName"></small></div>
   <button class="secondary" onclick="logout()">Keluar Akun</button>
  </div>
-
  <div class="panel">
   <h3>Pemain Online <span class="tag" id="onlineCount">0</span></h3>
   <div id="onlinePlayers" class="muted">Memuat pemain online...</div>
   <small>Hanya pemain yang sedang membuka website ditampilkan.</small>
  </div>
-
  <div class="panel">
   <h3>Undangan Room</h3>
   <div id="incomingInvites" class="muted">Belum ada undangan.</div>
  </div>
-
  <div class="panel">
   <h3>Buat Room</h3>
   <input id="newRoomName" placeholder="Nama room (kosong = otomatis)">
@@ -263,8 +255,6 @@ hr{border:0;border-top:1px solid var(--line);margin:15px 0}
   <h3>Riwayat Clue</h3>
   <div id="history"></div>
  </div>
-
- <!-- LAPORAN PEMAIN -->
  <div class="panel">
   <div class="report-area">
    <button class="report-icon" id="reportOpenBtn" onclick="toggleReportPanel()" title="Laporkan pemain">⚠</button>
@@ -273,7 +263,6 @@ hr{border:0;border-top:1px solid var(--line);margin:15px 0}
     <small>Tekan ikon untuk memilih pemain yang ingin dilaporkan.</small>
    </div>
   </div>
-
   <div id="reportPanel" class="report-panel hidden">
    <label for="reportTarget">Pilih pemain yang ingin dilaporkan</label>
    <select id="reportTarget">
@@ -285,7 +274,6 @@ hr{border:0;border-top:1px solid var(--line);margin:15px 0}
    </div>
   </div>
  </div>
-
  <div id="roundInfo" class="panel hidden center">
   <h3>RONDE SELESAI</h3>
   <p id="roundInfoText"></p>
@@ -379,7 +367,6 @@ const spySkills=[
  "Sabotase","Hakim","Dokter Palsu","Psikopat","Hantu","Pencuri","Matrix"
 ];
 
-/* DESKRIPSI SKILL */
 const skillDescriptions={
  Voter:"Suara voting kamu otomatis bernilai 3 kali lipat saat memberikan vote. Tidak perlu menekan tombol skill.",
  Penjaga:"Pilih satu pemain untuk dilindungi dari eliminasi akibat voting pada ronde ini.",
@@ -435,9 +422,8 @@ function getSkill(s){
 function skillDisplayName(skill){
  return skill==="Dokter Palsu"?"Dokter":skill;
 }
-function validPhoto(url){
- if(!url)return true;
- try{return new URL(url).protocol==="https:"}catch(e){return false}
+function avatarMark(cls=""){
+ return `<div class="avatar-mark ${cls}" aria-label="Avatar pemain">?</div>`;
 }
 
 /* PRESENCE */
@@ -482,7 +468,8 @@ function startPresence(){
   try{
    await ref.onDisconnect().remove();
    await ref.set({
-    uid:me.uid,name:me.name,photo:me.photo||"",
+    uid:me.uid,
+    name:me.name,
     connectedAt:firebase.database.ServerValue.TIMESTAMP
    });
   }catch(e){console.error("Presence error:",e)}
@@ -499,7 +486,7 @@ function renderOnlinePlayers(snap){
   const sessions=Object.values(connections).filter(Boolean);
   if(!sessions.length)return;
   const latest=sessions[sessions.length-1];
-  users.push({uid,name:latest.name||"Pemain",photo:latest.photo||""});
+  users.push({uid,name:latest.name||"Pemain"});
  });
 
  users.sort((a,b)=>a.name.localeCompare(b.name));
@@ -507,7 +494,7 @@ function renderOnlinePlayers(snap){
 
  el("onlinePlayers").innerHTML=users.length?users.map(user=>`
   <div class="online-card">
-   <img src="${escapeHTML(user.photo)}" onerror="this.src='https://placehold.co/80x80/35425c/ffffff?text=?'">
+   ${avatarMark()}
    <div class="online-info">
     <b>${escapeHTML(user.name)}</b><br>
     <small><span class="online-dot"></span>ONLINE</small>
@@ -537,7 +524,7 @@ async function sendInvite(targetUid){
    requiresPassword:!!currentRoom.password,
    status:"pending",createdAt:firebase.database.ServerValue.TIMESTAMP
   });
-  toast("Undangan berhasil dikirim kepada "+(Object.values(onlineSnap.val())[0]?.name||"pemain")+".");
+  toast("Undangan berhasil dikirim.");
  }catch(e){toast("Gagal mengirim undangan: "+e.message)}
 }
 
@@ -621,25 +608,27 @@ async function register(){
   const name=el("username").value.trim();
   const email=el("email").value.trim();
   const pass=el("password").value;
-  const photo=el("photoURL").value.trim();
+
   if(!name||!email||pass.length<6){
    el("authMessage").textContent="Isi nama dan email. Password minimal 6 karakter.";
    return;
   }
-  if(!validPhoto(photo)){
-   el("authMessage").textContent="URL foto harus menggunakan HTTPS.";
-   return;
-  }
+
   const credential=await auth.createUserWithEmailAndPassword(email,pass);
-  await db.ref("users/"+credential.user.uid).set({name,photo,created:Date.now()});
+  await db.ref("users/"+credential.user.uid).set({
+   name,
+   created:Date.now()
+  });
   toast("Akun berhasil dibuat.");
  }catch(e){el("authMessage").textContent=e.message}
 }
+
 async function login(){
  try{
   await auth.signInWithEmailAndPassword(el("email").value.trim(),el("password").value);
  }catch(e){el("authMessage").textContent=e.message}
 }
+
 async function logout(){
  if(code)await leaveRoom(false);
  stopPresence();
@@ -647,6 +636,7 @@ async function logout(){
  await auth.signOut();
  show("auth");
 }
+
 auth.onAuthStateChanged(async user=>{
  stopPresence();
  if(!user){
@@ -655,7 +645,7 @@ auth.onAuthStateChanged(async user=>{
  try{
   const snap=await db.ref("users/"+user.uid).once("value");
   const profile=snap.val()||{};
-  me={uid:user.uid,name:profile.name||user.email,photo:profile.photo||""};
+  me={uid:user.uid,name:profile.name||user.email};
   el("profileName").textContent="Pemain: "+me.name;
   show("home");
   startPublicRoomListener();
@@ -674,7 +664,7 @@ async function createRoom(){
   status:"lobby",created:Date.now(),
   settings:{spy:"auto",clue:"yes",write:"yes",skills:"yes",music:"off",track:"1"},
   players:{
-   [me.uid]:{name:me.name,photo:me.photo,alive:true,removed:false,joined:Date.now()}
+   [me.uid]:{name:me.name,alive:true,removed:false,joined:Date.now()}
   }
  };
  try{
@@ -705,15 +695,17 @@ async function joinRoom(){
   await addPlayer(c,r);
  }catch(e){toast(e.message)}
 }
+
 async function addPlayer(c,r){
  if(!r.players?.[me.uid]){
   await db.ref("rooms/"+c+"/players/"+me.uid).set({
-   name:me.name,photo:me.photo,alive:true,removed:false,joined:Date.now()
+   name:me.name,alive:true,removed:false,joined:Date.now()
   });
  }
  code=c;
  await enterRoom();
 }
+
 async function quickJoin(c){
  try{
   const snap=await db.ref("rooms/"+c).once("value");
@@ -726,11 +718,13 @@ async function quickJoin(c){
   await addPlayer(c,r);
  }catch(e){toast(e.message)}
 }
+
 function startPublicRoomListener(){
  if(publicRoomsRef)publicRoomsRef.off();
  publicRoomsRef=db.ref("rooms");
  publicRoomsRef.on("value",renderPublicRooms);
 }
+
 async function loadPublicRooms(){
  try{
   const snap=await db.ref("rooms").once("value");
@@ -738,6 +732,7 @@ async function loadPublicRooms(){
   toast("Daftar room diperbarui.");
  }catch(e){toast(e.message)}
 }
+
 function renderPublicRooms(snap){
  const data=snap.val()||{};
  const list=Object.entries(data).filter(([c,r])=>
@@ -754,6 +749,7 @@ function renderPublicRooms(snap){
    <button onclick="quickJoin('${c}')">GABUNG</button>
   </div>`).join(""):"Tidak ada room publik.";
 }
+
 async function copyRoomCode(){
  if(!code)return;
  try{
@@ -791,6 +787,7 @@ async function enterRoom(){
  if(snap.val()?.host===me.uid)await roomRef.onDisconnect().remove();
  show("lobby");
 }
+
 function renderLobby(){
  if(!room)return;
  el("roomTitle").textContent=room.name;
@@ -800,7 +797,7 @@ function renderLobby(){
  el("count").textContent=players.length;
  el("players").innerHTML=players.map(([id,p])=>`
   <div class="player-card">
-   <img src="${escapeHTML(p.photo||"")}" onerror="this.src='https://placehold.co/80x80/35425c/ffffff?text=?'">
+   ${avatarMark()}
    <b>${escapeHTML(p.name)}</b>
    ${id===room.host?'<span class="tag">HOST</span>':""}
    ${id===me.uid?'<div class="you-tag">KAMU</div>':""}
@@ -817,6 +814,7 @@ function renderLobby(){
   el("musicNumber").value=st.track||"1";
  }
 }
+
 async function saveSettings(){
  if(!isHost())return;
  await db.ref(path("settings")).set({
@@ -973,18 +971,18 @@ function renderGame(){
  playMusic();
  showSkillDraw(g.startedAt);
 }
+
 function renderPlayerGrid(){
  const players=Object.entries(room?.players||{});
  el("gamePlayers").innerHTML=players.map(([id,p])=>`
   <div class="player-card ${!p.alive||p.removed?"dead":""} ${id===me.uid?"me":""}">
-   <img src="${escapeHTML(p.photo||"")}" onerror="this.src='https://placehold.co/80x80/35425c/ffffff?text=?'">
+   ${avatarMark()}
    <b>${escapeHTML(p.name)}</b>
    ${id===me.uid?'<span class="you-tag">KAMU</span>':""}
    <small>${p.removed?"Dikeluarkan":p.alive?"Hidup":"Tereliminasi"}</small>
   </div>`).join("");
 }
 
-/* RENDER SKILL DAN DESKRIPSI */
 function renderSkill(){
  const s=secret;
  const skill=getSkill(s);
@@ -1058,7 +1056,6 @@ function renderSkill(){
   </div>`;
 }
 
-/* LAPORAN: BUKA/TUTUP PILIHAN TARGET */
 function toggleReportPanel(force){
  const panel=el("reportPanel");
  if(!panel)return;
@@ -1083,6 +1080,7 @@ async function submitClue(){
  el("clueInput").value="";
  toast("Clue berhasil dikirim.");
 }
+
 async function vote(id){
  if(!room?.game||room.game.phase!=="vote"||!isAlive(me.uid))return;
  if(room.game.votes?.[me.uid])return toast("Kamu sudah memberikan vote.");
@@ -1098,6 +1096,7 @@ async function vote(id){
  if(Object.keys(fresh).filter(uid=>isAlive(uid)).length>=living().length&&isHost())
   await resolveVotes();
 }
+
 async function sendChat(){
  const text=el("chatInput").value.trim();
  if(!text||!room?.game)return;
@@ -1107,6 +1106,7 @@ async function sendChat(){
  });
  el("chatInput").value="";
 }
+
 async function systemMessage(text){
  await db.ref(path("game/notifications")).push({text,time:Date.now()});
 }
@@ -1115,8 +1115,6 @@ async function notifySkill(text){
  toast(text);
 }
 
-/* PERBAIKAN PENTING:
-   Skill curian ikut ditandai sudah digunakan setelah dipakai. */
 async function consumeSkill(id){
  await db.ref(path("secret/"+id)).update({
   used:true,
@@ -1144,6 +1142,7 @@ async function eliminatePlayer(id,reason){
  }
  return removed;
 }
+
 async function checkWinAfterElimination(){
  const snap=await db.ref("rooms/"+code).once("value");
  const fresh=snap.val();
@@ -1164,6 +1163,7 @@ async function checkWinAfterElimination(){
  }
  return false;
 }
+
 async function resolveVotes(){
  if(!isHost()||room.game.phase!=="vote")return;
  const g=room.game;
@@ -1210,6 +1210,7 @@ async function resolveVotes(){
   await systemMessage("Ronde "+g.round+" selesai. Ronde berikutnya dimulai dalam 5 detik.");
  }
 }
+
 async function nextRound(){
  if(!isHost()||room.game.phase!=="result"||room.game.result)return;
  const g=room.game;
@@ -1226,8 +1227,6 @@ async function useSkill(){
  if(!secret)return;
  const skill=getSkill(secret);
  if(!skill)return toast("Skill sudah digunakan.");
-
- /* Voter aktif otomatis melalui fungsi vote(). */
  if(skill==="Voter")
   return toast("Voter aktif otomatis saat kamu memberikan vote.");
 
@@ -1322,8 +1321,6 @@ async function useSkill(){
   if(!stolenSkill||victim.used||victim.stolenSkill)
    return toast("Skill target tidak tersedia untuk dicuri.");
 
-  /* Skill Pencuri diganti dengan skill curian.
-     Skill curian belum digunakan sampai pemilik menekan tombolnya. */
   await db.ref(path("secret/"+me.uid)).update({
    skill:"",
    used:true,
@@ -1332,7 +1329,6 @@ async function useSkill(){
    stolenUsed:false
   });
 
-  /* Skill target dinonaktifkan setelah dicuri. */
   await db.ref(path("secret/"+target)).update({
    skill:"",
    used:true,
@@ -1365,7 +1361,6 @@ async function useSkill(){
  }
 }
 
-/* LAPORKAN PEMAIN */
 async function reportPlayer(){
  const id=el("reportTarget").value;
  if(!id)return toast("Pilih pemain terlebih dahulu.");
@@ -1413,6 +1408,7 @@ function updateTimer(){
  }
  timerTick();
 }
+
 async function timerTick(){
  if(!room?.game)return;
  const left=Math.max(0,Math.ceil((room.game.timerEnd-Date.now())/1000));
@@ -1448,6 +1444,7 @@ async function timerTick(){
   finally{busy=false}
  }
 }
+
 async function changePhase(phase,duration){
  await db.ref(path("game")).update({phase,timerEnd:Date.now()+duration});
 }
@@ -1459,6 +1456,7 @@ const musicFiles=[
  "1000828177.mp3",
  "1000828178.mp3"
 ];
+
 function setTrack(number){
  const audio=el("music");
  const index=Math.max(1,Math.min(5,Number(number)||1))-1;
@@ -1466,6 +1464,7 @@ function setTrack(number){
  audio.dataset.track=String(index+1);
  audio.load();
 }
+
 function playMusic(){
  if(!room?.settings)return;
  const audio=el("music");
@@ -1510,6 +1509,7 @@ function createConfetti(){
   setTimeout(()=>p.remove(),4500);
  }
 }
+
 function showResult(){
  if(!room?.game)return;
  const g=room.game;
@@ -1530,7 +1530,7 @@ function showResult(){
   ${Object.entries(room.players||{}).map(([id,p])=>{
    const role=room.secret?.[id]?.role||"";
    return `<div class="player">
-    <img class="avatar" src="${escapeHTML(p.photo||"")}" onerror="this.style.display='none'">
+    ${avatarMark("avatar")}
     <div style="flex:1;text-align:left"><b>${escapeHTML(p.name)}</b><br>
     <small>${role.toUpperCase()} · ${p.alive?"Hidup":"Tereliminasi"}</small></div>
    </div>`;
@@ -1541,6 +1541,7 @@ function showResult(){
  }
  show("result");
 }
+
 async function returnLobby(){
  if(!isHost())return toast("Hanya host yang dapat mengatur room.");
  if(room?.game?.result)return toast("Permainan sudah selesai. Buat room baru untuk bermain lagi.");
@@ -1548,6 +1549,7 @@ async function returnLobby(){
  await db.ref(path("secret")).remove();
  await db.ref(path("status")).set("lobby");
 }
+
 async function leaveRoom(goHome=true){
  if(!code)return;
  const oldCode=code;
@@ -1564,4 +1566,4 @@ async function leaveRoom(goHome=true){
 }
 </script>
 </body>
- </html>
+</html>
